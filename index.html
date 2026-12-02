@@ -26,6 +26,12 @@
   .dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(18,18,20,0),rgba(18,18,20,.96) 35%);z-index:5}
   .dock a{max-width:608px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:12px;background:#06C755;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
   .plate{background:linear-gradient(180deg,#d9dbe0,#b9bcc3);color:#111;border-radius:14px;padding:20px 20px 18px;margin-bottom:14px}
+  details.prod{margin-bottom:14px}
+  details.prod>summary{list-style:none;cursor:pointer;position:relative;margin-bottom:0;padding-right:64px}
+  details.prod>summary::-webkit-details-marker{display:none}
+  details.prod>summary::after{content:"展開 ▾";position:absolute;right:16px;bottom:16px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.5);border-radius:999px;padding:3px 10px}
+  details.prod[open]>summary::after{content:"收合 ▴"}
+  details.prod[open]>summary{margin-bottom:14px}
   h2.section{font-size:13px;color:var(--muted);letter-spacing:.14em;margin:30px 4px 10px;font-weight:700}
   details.qa{border-top:1px solid var(--line);padding:10px 0}
   details.qa:first-of-type{border-top:0}
@@ -361,12 +367,12 @@ function landing() {
     }
     const list = (r && r.products) || [];
     if (list.length) products.append(el("h2", { class: "section" }, "產品介紹"));
-    list.forEach(p => {
-      products.append(plateBox(p), featureCard(p));
+    list.forEach(p => {   // 每款一格：只顯示名牌，點擊展開功能說明 / 手冊 / 保固條款
+      const sum = el("summary", { class: "plate" }, ...plateBox(p).childNodes);
       const extra = [manualLine(p),
         p.terms ? el("details", { class: "terms-box" }, el("summary", {}, "保固與注意事項"), el("div", { class: "desc terms" }, ...richText(p.terms))) : null]
         .filter(Boolean);
-      if (extra.length) products.append(el("div", { class: "card" }, ...extra));
+      products.append(el("details", { class: "prod" }, sum, featureCard(p), extra.length ? el("div", { class: "card" }, ...extra) : null));
     });
   }).catch(() => support.replaceChildren("客服資訊準備中"));
 
